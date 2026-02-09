@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atatürk MTAL | Dev Ekran Dijital Pano</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+         :root {
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --bg-dark: #09090b;
+            --card-bg: rgba(18, 18, 23, 0.85);
+            --text-main: #fafafa;
+            --text-dim: #a1a1aa;
+            --border: rgba(255, 255, 255, 0.1);
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            background-image: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.18) 0px, transparent 40%), radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.12) 0px, transparent 40%);
+        }
+        /* --- GENİŞLETİLMİŞ SİDEBAR --- */
+        
+        aside {
+            width: 320px;
+            background: rgba(13, 13, 18, 0.6);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 40px 25px;
+            backdrop-filter: blur(20px);
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 60px;
+        }
+        
+        .brand-icon {
+            width: 55px;
+            height: 55px;
+            background: var(--accent);
+            border-radius: 15px;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 0 25px var(--accent-glow);
+            font-family: 'Space Grotesk';
+            font-weight: 800;
+            color: white;
+            font-size: 28px;
+        }
+        
+        .brand-text h1 {
+            font-family: 'Space Grotesk';
+            font-size: 1.4rem;
+            line-height: 1.1;
+        }
+        
+        .nav-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .nav-item {
+            padding: 18px 22px;
+            border-radius: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--text-dim);
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+        
+        .nav-item.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 10px 20px var(--accent-glow);
+        }
+        /* --- ANA İÇERİK --- */
+        
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        header {
+            height: 120px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 50px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .header-title h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+        }
+        
+        .header-meta {
+            text-align: right;
+        }
+        
+        #clock {
+            font-family: 'Space Grotesk';
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1;
+        }
+        
+        .content-area {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+        
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        /* --- BÜYÜK KARTLAR VE GRID --- */
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 30px;
+        }
+        
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 35px;
+            backdrop-filter: blur(15px);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .card-title i {
+            color: var(--accent);
+        }
+        /* --- ÖZEL MODÜLLER --- */
+        
+        .info-pill {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px 20px;
+            border-radius: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .ceremony-box {
+            background: linear-gradient(135deg, #1e1b4b, #312e81);
+            border: 1px solid var(--accent);
+            padding: 20px;
+            border-radius: 20px;
+            margin-top: 20px;
+        }
+        
+        .food-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .food-item i {
+            width: 40px;
+            color: var(--warning);
+            font-size: 1.4rem;
+        }
+        /* --- TABLO --- */
+        
+        .modern-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .modern-table th {
+            text-align: left;
+            padding: 20px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .modern-table td {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            overflow: hidden;
+            width: 150px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+        }
+        
+        footer {
+            height: 60px;
+            background: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        
+        .ticker-move {
+            display: inline-block;
+            white-space: nowrap;
+            animation: ticker 30s linear infinite;
+        }
+        
+        @keyframes ticker {
+            0% {
+                transform: translateX(100%);
+            }
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside>
+        <div class="brand">
+            <div class="brand-icon">A</div>
+            <div class="brand-text">
+                <h1>ATATÜRK MTAL</h1>
+                <p style="color:var(--accent); letter-spacing:2px; font-size:0.7rem; font-weight:800;">DİJİTAL PANO</p>
+            </div>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-item active" onclick="switchTab('home', this)">
+                <i class="fa-solid fa-chart-pie"></i> Kontrol Paneli
+            </div>
+            <div class="nav-item" onclick="switchTab('classes', this)">
+                <i class="fa-solid fa-school"></i> Sınıf Durumları
+            </div>
+            <div class="nav-item" onclick="switchTab('analytics', this)">
+                <i class="fa-solid fa-user-graduate"></i> Başarı Analizi
+            </div>
+        </div>
+
+        <div class="ceremony-box">
+            <p style="font-size: 0.8rem; font-weight: 800; color: var(--accent);">HAFTALIK RUTİN</p>
+            <div style="margin-top: 10px;">
+                <p style="font-size: 0.9rem;"><i class="fa-solid fa-flag text-danger"></i> Pzt: İstiklal Marşı (08:30)</p>
+                <p style="font-size: 0.9rem; margin-top: 5px;"><i class="fa-solid fa-flag"></i> Cuma: İstiklal Marşı (17:00)</p>
+            </div>
+        </div>
+
+        <div style="margin-top: auto; padding: 20px; background: rgba(34, 197, 94, 0.1); border-radius: 20px; border: 1px solid rgba(34, 197, 94, 0.2);">
+            <p style="font-size: 0.8rem; color: var(--success); font-weight: 800;">SİSTEM DURUMU</p>
+            <p style="font-size: 0.9rem; margin-top: 5px;">Bağlantı: Güçlü</p>
+        </div>
+    </aside>
+
+    <main>
+        <header>
+            <div class="header-title">
+                <h2 id="page-title">Ana Panel</h2>
+                <p id="page-desc" style="font-size: 1.1rem; color: var(--text-dim);">Okulun dijital nabzı burada atıyor.</p>
+            </div>
+            <div class="header-meta">
+                <div id="clock">00:00</div>
+                <p id="full-date" style="color: var(--text-dim); font-size: 1.1rem; font-weight: 600;">9 ŞUBAT 2026</p>
+            </div>
+        </header>
+
+        <div class="content-area">
+            <section id="home" class="screen active">
+                <div class="main-grid">
+                    <div class="glass-card">
+                        <div class="card-title"><i class="fa-solid fa-bullhorn"></i> ÖNEMLİ DUYURULAR</div>
+                        <div class="info-pill">
+                            <span>🚀 Teknofest 2026 Proje Başvuruları</span>
+                            <span style="color: var(--accent); font-weight: 800;">SON 3 GÜN</span>
+                        </div>
+                        <div class="info-pill">
+                            <span>📚 12. Sınıf TYT Deneme Sınavı</span>
+                            <span style="color: var(--warning); font-weight: 800;">YARIN 09:00</span>
+                        </div>
+                        <div class="info-pill">
+                            <span>🤖 Robotik Kulübü Toplantısı</span>
+                            <span style="color: var(--success); font-weight: 800;">B BLOK-Z04</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-card">
+                        <div class="card-title"><i class="fa-solid fa-utensils"></i> GÜNÜN YEMEĞİ</div>
+                        <div class="food-list">
+                            <div class="food-item"><i class="fa-solid fa-bowl-rice"></i> <span>Süzme Mercimek Çorbası</span></div>
+                            <div class="food-item"><i class="fa-solid fa-plate-wheat"></i> <span>Etli Bezelye & Pilav</span></div>
+                            <div class="food-item"><i class="fa-solid fa-ice-cream"></i> <span>Kemalpaşa Tatlısı</span></div>
+                            <div class="food-item"><i class="fa-solid fa-glass-water"></i> <span>Ayran</span></div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card">
+                        <div class="card-title"><i class="fa-solid fa-quote-left"></i> GÜNÜN SÖZÜ</div>
+                        <h1 style="font-size: 2.2rem; font-style: italic; font-weight: 400; line-height: 1.2;">
+                            "Eğitimdir ki, bir milleti ya hür, bağımsız, şanlı, yüksek bir topluluk halinde yaşatır; ya da esaret ve sefalete terk eder."
+                        </h1>
+                        <p style="color: var(--accent); font-weight: 800; font-size: 1.4rem; margin-top: 20px;">— Mustafa Kemal Atatürk</p>
+                    </div>
+
+                    <div class="glass-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+                        <i class="fa-solid fa-users" style="font-size: 3rem; color: var(--accent); margin-bottom: 15px;"></i>
+                        <h1 style="font-size: 3.5rem;">1,248</h1>
+                        <p style="color: var(--text-dim); font-size: 1.2rem;">TOPLAM ÖĞRENCİ</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="classes" class="screen">
+                <div class="main-grid" id="class-grid-container" style="grid-template-columns: repeat(3, 1fr);">
+                </div>
+            </section>
+
+            <section id="analytics" class="screen">
+                <div class="glass-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                        <div class="card-title"><i class="fa-solid fa-chart-line"></i> 12-A BİLİŞİM BAŞARI RAPORU</div>
+                        <button onclick="speakAnnouncement()" style="padding: 15px 30px; background: var(--accent); border: none; color: white; border-radius: 15px; cursor: pointer; font-weight: 800; font-size: 1rem;">
+                           <i class="fa-solid fa-volume-high"></i> SESLİ ANALİZİ BAŞLAT
+                        </button>
+                    </div>
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>ÖĞRENCİ</th>
+                                <th>NO</th>
+                                <th>PERFORMANS GRAFİĞİ</th>
+                                <th>BAŞARI %</th>
+                                <th>DURUM</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-table-body">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <div class="ticker-move">
+                ⚠️ DUYURU: OKULUMUZDA YÜRÜTÜLEN SIFIR ATIK PROJESİNE DESTEK OLMAK İÇİN LÜTFEN GERİ DÖNÜŞÜM KUTULARINI KULLANINIZ. | 🏆 VOLEYBOL TAKIMIMIZ İLÇE ŞAMPİYONU OLMUŞTUR, TEBRİKLER! | 📅 2. DÖNEM VELİ TOPLANTISI 22 ŞUBAT PAZAR GÜNÜDÜR.
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        const data = {
+            classes: [{
+                id: "12A",
+                name: "12-A Bilişim",
+                teacher: "Selçuk K.",
+                lesson: "Web Programlama",
+                status: "Ders İşleniyor"
+            }, {
+                id: "11B",
+                name: "11-B Elektrik",
+                teacher: "Ahmet Y.",
+                lesson: "Kumanda Tek.",
+                status: "Atölye"
+            }, {
+                id: "10C",
+                name: "10-C Makine",
+                teacher: "Fatma D.",
+                lesson: "Teknik Çizim",
+                status: "Ders İşleniyor"
+            }, {
+                id: "9D",
+                name: "9-D Mobilya",
+                teacher: "Murat E.",
+                lesson: "Temel İmalat",
+                status: "Atölye"
+            }, {
+                id: "12B",
+                name: "12-B Bilişim",
+                teacher: "Canan T.",
+                lesson: "Mobil Uyg.",
+                status: "Ders İşleniyor"
+            }, {
+                id: "11A",
+                name: "11-A Elektrik",
+                teacher: "Hasan R.",
+                lesson: "Tesisat",
+                status: "Ders İşleniyor"
+            }],
+            students: [{
+                name: "Ali Yılmaz",
+                no: "101",
+                grade: 94,
+                status: "Üstün Başarı"
+            }, {
+                name: "Ayşe Kaya",
+                no: "204",
+                grade: 42,
+                status: "Destek Almalı"
+            }, {
+                name: "Mert Demir",
+                no: "312",
+                grade: 88,
+                status: "Başarılı"
+            }, {
+                name: "Selin Arı",
+                no: "155",
+                grade: 76,
+                status: "Başarılı"
+            }, {
+                name: "Burak Çelik",
+                no: "505",
+                grade: 98,
+                status: "Üstün Başarı"
+            }]
+        };
+
+        function switchTab(screenId, element) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            element.classList.add('active');
+
+            const titles = {
+                home: "Ana Panel",
+                classes: "Aktif Sınıflar",
+                analytics: "Performans Analizi"
+            };
+            document.getElementById('page-title').innerText = titles[screenId];
+
+            if (screenId === 'classes') renderClasses();
+            if (screenId === 'analytics') renderStudents();
+        }
+
+        function renderClasses() {
+            const container = document.getElementById('class-grid-container');
+            container.innerHTML = data.classes.map(c => `
+                <div class="glass-card" style="padding: 25px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="color: var(--accent); font-weight: 800; font-size: 1.5rem;">${c.id}</span>
+                        <span style="color: var(--success); font-size: 0.8rem; font-weight: 800;"><i class="fa-solid fa-circle"></i> AKTİF</span>
+                    </div>
+                    <h2 style="margin: 15px 0;">${c.name}</h2>
+                    <p style="color: var(--text-dim); font-size: 1.1rem;">${c.lesson}</p>
+                    <div style="margin-top: 20px; font-size: 1rem; color: var(--accent);">
+                        <i class="fa-solid fa-chalkboard-user"></i> ${c.teacher}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderStudents() {
+            const container = document.getElementById('student-table-body');
+            container.innerHTML = data.students.map(s => `
+                <tr>
+                    <td><div style="font-weight: 700; font-size: 1.2rem;">${s.name}</div></td>
+                    <td style="color: var(--text-dim);">${s.no}</td>
+                    <td>
+                        <div class="progress-bar"><div class="progress-fill" style="width: ${s.grade}%"></div></div>
+                    </td>
+                    <td><span style="font-weight: 800; font-size: 1.3rem;">${s.grade}</span></td>
+                    <td><span style="color: ${s.grade > 50 ? 'var(--success)' : 'var(--danger)'}; font-weight: 800;">${s.status.toUpperCase()}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString('tr-TR', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            const options = {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            };
+            document.getElementById('full-date').innerText = now.toLocaleDateString('tr-TR', options).toUpperCase();
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function speakAnnouncement() {
+            const text = "Sayın öğretmenim, 12-A sınıfının başarı analizi tamamlandı. Ali Yılmaz ve Burak Çelik üstün başarı göstermiştir.";
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'tr-TR';
+            window.speechSynthesis.speak(utterance);
+        }
+    </script>
+</body>
+
+</html>
